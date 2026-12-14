@@ -13,7 +13,8 @@ import segno
 from flask import (Flask, Response, abort, flash, g, redirect, render_template,
                    request, send_from_directory, session, url_for)
 
-SPECIES = ["Walnoot", "Hazelnoten", "Appel", "Peer", "Pruim", "Kers", "Overig"]
+SPECIES = ["Walnoot", "Hazelnoten", "Appel", "Peer", "Pruim", "Kers",
+           "Nectarine", "Perzik", "Abrikoos", "Overig"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS trees (
@@ -328,7 +329,9 @@ def create_app(instance_path=None):
 
     def suggest_next_code():
         prefixes = {"Walnoot": "WN", "Hazelnoten": "HZ", "Appel": "AP",
-                    "Peer": "PE", "Pruim": "PR", "Kers": "KE", "Overig": "OV"}
+                    "Peer": "PE", "Pruim": "PR", "Kers": "KE",
+                    "Nectarine": "NC", "Perzik": "PZ", "Abrikoos": "AB",
+                    "Overig": "OV"}
         for species, prefix in prefixes.items():
             row = db().execute(
                 "SELECT code FROM trees WHERE code LIKE ? ORDER BY code DESC LIMIT 1",
