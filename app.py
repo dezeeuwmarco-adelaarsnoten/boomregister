@@ -164,6 +164,9 @@ def create_app(instance_path=None):
 
     with sqlite3.connect(os.path.join(app.instance_path, "boomregister.db")) as db:
         db.executescript(SCHEMA)
+        if os.environ.get("SEED_ON_START", "1") != "0":
+            import boomdata
+            boomdata.plant(db)
 
     def db():
         if "db" not in g:

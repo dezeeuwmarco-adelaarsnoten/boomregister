@@ -9,6 +9,7 @@ from app import create_app
 
 tmp = tempfile.mkdtemp()
 os.environ["ADMIN_PASSWORD"] = "test-wachtwoord"
+os.environ["SEED_ON_START"] = "0"
 app = create_app(instance_path=tmp)
 c = app.test_client()
 
