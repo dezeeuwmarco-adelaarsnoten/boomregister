@@ -151,6 +151,7 @@ def parse_date(raw):
 
 
 def create_app(instance_path=None):
+    instance_path = instance_path or os.environ.get("BOOMREGISTER_DATA_DIR")
     app = Flask(__name__, instance_path=instance_path, instance_relative_config=True)
     os.makedirs(app.instance_path, exist_ok=True)
     (Path(app.instance_path) / "uploads").mkdir(exist_ok=True)

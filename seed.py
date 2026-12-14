@@ -405,7 +405,9 @@ def main():
     app = create_app()
     with sqlite3.connect(db_path) as conn:
         conn.executescript(SCHEMA)
-        conn.execute("DELETE FROM trees")
+        if conn.execute("SELECT COUNT(*) FROM trees").fetchone()[0] > 0:
+            print(f"Database bevat al bomen, seed overgeslagen ({db_path}).")
+            return
         for code, ras, rij in WALNOTEN:
             prive = TWIJFEL_RAS.get(code)
             conn.execute(

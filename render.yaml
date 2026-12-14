@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: boomregister
+    runtime: python
+    plan: starter
+    disk:
+      name: boomregister-data
+      mountPath: /var/data
+      sizeGB: 1
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh -c "mkdir -p /var/data/uploads && python seed.py && gunicorn -w 2 -b 0.0.0.0:$PORT app:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: BOOMREGISTER_DATA_DIR
+        value: /var/data
