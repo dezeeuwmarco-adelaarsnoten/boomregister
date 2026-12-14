@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}QR-tags printen{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>QR-tags printen</h1>
+  <p class="muted">Print deze pagina (Ctrl/Cmd+P) op stickerpapier, of laat de vellen drukken op weerbestendige tags. Elke QR-code wijst naar de publieke pagina van de boom.</p>
+  <form method="get" class="filterbar">
+    <select name="soort" onchange="this.form.submit()">
+      <option value="">Alle soorten</option>
+      {% for s in ['Walnoot', 'Hazelnoten', 'Appel', 'Peer', 'Pruim', 'Kers', 'Overig'] %}
+        <option value="{{ s }}" {{ 'selected' if species == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" onclick="window.print();return false;">🖨 Printen</button>
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">← terug naar beheer</a>
+  </form>
+</div>
+
+<div class="tag-sheet">
+  {% for t in trees %}
+  <div class="tag">
+    <div class="tag-qr"><img src="{{ url_for('qr_svg', code=t['code']) }}" alt="QR {{ t['code'] }}"></div>
+    <div class="tag-text">
+      <span class="tag-code">{{ t['code'] }}</span>
+      <span class="tag-species">{{ t['species'] }}{% if t['variety'] %} · {{ t['variety'] }}{% endif %}</span>
+      {% if t['planted_year'] %}<span class="tag-year">geplant {{ t['planted_year'] }}</span>{% endif %}
+      <span class="tag-url">adelaarsnoten.nl/boom/{{ t['code'] }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

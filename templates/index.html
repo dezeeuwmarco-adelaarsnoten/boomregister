@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Alle bomen{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Onze bomen</h1>
+  <p>Elke boom in onze notengaard in Zadní Dul heeft een eigen nummer en een eigen pagina. Scan de QR-code op de tag in de boomgaard, of klik hieronder.</p>
+</section>
+
+{% if coords %}
+{% set lats = coords | map(attribute='latitude') | list %}
+{% set lons = coords | map(attribute='longitude') | list %}
+<section class="map">
+  <h2>Op de kaart</h2>
+  <iframe loading="lazy" title="Kaart van de boomgaard"
+    src="https://www.openstreetmap.org/export/embed.html?bbox={{ (lons|min - 0.004)|round(6) }}%2C{{ (lats|min - 0.002)|round(6) }}%2C{{ (lons|max + 0.004)|round(6) }}%2C{{ (lats|max + 0.002)|round(6) }}&amp;layer=mapnik"></iframe>
+</section>
+{% endif %}
+
+<section class="filterbar">
+  <a class="chip {{ 'active' if not species }}" href="{{ url_for('index') }}">Alles</a>
+  {% for s in ['Walnoot', 'Hazelnoten', 'Appel', 'Peer', 'Pruim', 'Kers', 'Overig'] %}
+    {% if counts.get(s) %}
+      <a class="chip {{ 'active' if species == s }}" href="{{ url_for('index', soort=s) }}">{{ s }} ({{ counts[s] }})</a>
+    {% endif %}
+  {% endfor %}
+</section>
+
+{% if trees %}
+<div class="grid">
+  {% for t in trees %}
+  <a class="card" href="{{ url_for('tree_public', code=t['code']) }}">
+    <span class="code">{{ t['code'] }}</span>
+    <span class="species">{{ t['species'] }}</span>
+    {% if t['variety'] %}<span class="variety">{{ t['variety'] }}</span>{% endif %}
+    {% if t['planted_year'] %}<span class="meta">Geplant in {{ t['planted_year'] }}</span>{% endif %}
+    {% if t['archived'] %}<span class="meta muted">In archief</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Nog geen bomen in het register.</p>
+{% endif %}
+{% endblock %}

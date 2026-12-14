@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}CSV importeren{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('admin_dashboard') }}">← Beheer</a></p>
+<h1>CSV importeren</h1>
+<p>Importeer of werk bomen bij vanuit Excel of een spreadsheet. Bestaande bomen worden bijgewerkt op basis van het boomnummer; nieuwe nummers worden toegevoegd.</p>
+
+<div class="panel">
+  <h2>Verwachte kolommen (kopregel)</h2>
+  <pre><code>code,soort,ras,onderstam,plantjaar,plantdatum,breedtegraad,lengtegraad,rij,publieke_notitie,prive_notitie,archief</code></pre>
+  <p class="muted">Alleen <strong>code</strong> is verplicht. Datums als YYYY-MM-DD (of DD-MM-JJJJ). <code>archief</code>: 1 = in archief, leeg of 0 = actief. Lege kolommen laat je gewoon weg.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="stack">
+  <div class="field">
+    <label for="bestand">CSV-bestand</label>
+    <input type="file" id="bestand" name="bestand" accept=".csv,text/csv" required>
+  </div>
+  <button type="submit">Importeren</button>
+</form>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Boom toevoegen' if nieuw else 'Bewerk ' ~ tree['code'] }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('admin_dashboard') }}">← Beheer</a></p>
+<h1>{{ 'Boom toevoegen' if nieuw else 'Bewerk ' ~ tree['code'] }}</h1>
+
+<form method="post" class="stack">
+  <div class="field">
+    <label for="code">Boomnummer</label>
+    <input type="text" id="code" name="code" value="{{ tree['code'] }}" {{ '' if nieuw else 'readonly' }} required>
+    <small>Bijvoorbeeld WN-014. Dit nummer komt op de fysieke tag.</small>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="species">Soort</label>
+      <select id="species" name="species">
+        {% for s in species_list %}<option value="{{ s }}" {{ 'selected' if tree['species'] == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="variety">Ras / variëteit</label>
+      <input type="text" id="variety" name="variety" value="{{ tree['variety'] or '' }}">
+    </div>
+    <div class="field">
+      <label for="rootstock">Onderstam</label>
+      <input type="text" id="rootstock" name="rootstock" value="{{ tree['rootstock'] or '' }}">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="planted_year">Plantjaar</label>
+      <input type="number" id="planted_year" name="planted_year" min="1900" max="2100" value="{{ tree['planted_year'] or '' }}">
+    </div>
+    <div class="field">
+      <label for="planted_on">Plantdatum</label>
+      <input type="date" id="planted_on" name="planted_on" value="{{ tree['planted_on'] or '' }}">
+    </div>
+    <div class="field">
+      <label for="row_label">Rij / plaats</label>
+      <input type="text" id="row_label" name="row_label" value="{{ tree['row_label'] or '' }}">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="latitude">Breedtegraad (GPS)</label>
+      <input type="text" id="latitude" name="latitude" value="{{ tree['latitude'] if tree['latitude'] is not none else '' }}" placeholder="50.09341">
+    </div>
+    <div class="field">
+      <label for="longitude">Lengtegraad (GPS)</label>
+      <input type="text" id="longitude" name="longitude" value="{{ tree['longitude'] if tree['longitude'] is not none else '' }}" placeholder="16.46029">
+    </div>
+  </div>
+  <div class="field">
+    <label for="public_note">Publieke notitie (zichtbaar voor bezoekers)</label>
+    <textarea id="public_note" name="public_note" rows="3">{{ tree['public_note'] or '' }}</textarea>
+  </div>
+  {% if not nieuw %}
+  <div class="field">
+    <label for="private_note">Privé-notitie (alleen voor jou)</label>
+    <textarea id="private_note" name="private_note" rows="3">{{ tree['private_note'] or '' }}</textarea>
+  </div>
+  <div class="field checkbox">
+    <label><input type="checkbox" name="archived" {{ 'checked' if tree['archived'] }}> In archief (niet meer zichtbaar voor bezoekers)</label>
+  </div>
+  {% endif %}
+  <button type="submit" name="action" value="opslaan">Opslaan</button>
+</form>
+{% endblock %}

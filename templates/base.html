@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Boomregister{% endblock %} · Adelaarsnoten</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('index') }}">🌰 <span>Boomregister</span></a>
+  <nav>
+    <a href="{{ url_for('index') }}">Bomen</a>
+    <a href="https://www.adelaarsnoten.nl">adelaarsnoten.nl</a>
+    {% if session.get('admin') %}
+      <a href="{{ url_for('admin_dashboard') }}">Beheer</a>
+      <a href="{{ url_for('logout') }}">Uitloggen</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Beheer</a>
+    {% endif %}
+  </nav>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+  <p>Boomregister van de notengaard in Zadní Dul · onderdeel van <a href="https://www.adelaarsnoten.nl">adelaarsnoten.nl</a></p>
+</footer>
+</body>
+</html>

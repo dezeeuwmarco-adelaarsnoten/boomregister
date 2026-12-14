@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}{{ tree['code'] }} beheren{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('admin_dashboard') }}">← Beheer</a></p>
+
+<div class="admin-head">
+  <h1>{{ tree['code'] }} <span class="muted">{{ tree['species'] }}{% if tree['variety'] %} · {{ tree['variety'] }}{% endif %}</span></h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('tree_public', code=tree['code']) }}">Publieke pagina ↗</a>
+    <a class="btn" href="{{ url_for('qr_svg', code=tree['code']) }}">QR-code (SVG)</a>
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">Overzicht</a>
+  </div>
+</div>
+
+{% if tree['private_note'] %}
+<div class="note private"><strong>Privé-notitie:</strong> {{ tree['private_note'] }}</div>
+{% endif %}
+
+<section class="panel">
+  <h2>Boomgegevens</h2>
+  <p><a href="{{ url_for('tree_edit', tree_id=tree['id']) }}">Gegevens bewerken →</a>
+  {% if tree['archived'] %} <span class="badge">staat in archief</span>{% endif %}</p>
+</section>
+
+<section class="panel">
+  <h2>Foto's</h2>
+  {% if photos %}
+  <div class="photos admin">
+    {% for p in photos %}
+    <figure>
+      <img src="{{ url_for('uploads', tree_id=tree['id'], name=p['filename']) }}" alt="{{ p['caption'] or tree['code'] }}">
+      <figcaption>{{ p['caption'] or '' }}</figcaption>
+      <form method="post" action="{{ url_for('photo_delete', photo_id=p['id']) }}" class="inline">
+        <button type="submit" class="link-danger">verwijderen</button>
+      </form>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="action" value="foto">
+    <div class="row">
+      <div class="field">
+        <label for="fotos">Nieuwe foto('s)</label>
+        <input type="file" id="fotos" name="fotos" accept="image/*" multiple>
+      </div>
+      <div class="field">
+        <label for="caption">Bijschrift (optioneel)</label>
+        <input type="text" id="caption" name="caption">
+      </div>
+    </div>
+    <button type="submit">Foto's uploaden</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Opbrengst <span class="muted">{% if total_kg %}· totaal {{ total_kg }} kg{% endif %}</span></h2>
+  <table class="list">
+    <thead><tr><th>Jaar</th><th>kg</th><th>Oogstdatum</th><th>Kwaliteit</th><th>Notitie</th></tr></thead>
+    <tbody>
+    {% for y in yields %}
+      <tr><td>{{ y['year'] }}</td><td>{{ y['kg'] if y['kg'] is not none else '—' }}</td><td>{{ y['harvested_on'] or '—' }}</td><td>{{ y['quality'] or '—' }}</td><td>{{ y['note'] or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">Nog geen opbrengst geregistreerd.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <details>
+    <summary>+ Opbrengst registreren</summary>
+    <form method="post" class="stack">
+      <input type="hidden" name="action" value="opbrengst">
+      <div class="row">
+        <div class="field"><label for="y-year">Jaar</label><input type="number" id="y-year" name="year" value="{{ current_year }}" min="2000" max="2100" required></div>
+        <div class="field"><label for="y-kg">Kilogram</label><input type="text" id="y-kg" name="kg" placeholder="12,5"></div>
+        <div class="field"><label for="y-date">Oogstdatum</label><input type="date" id="y-date" name="harvested_on"></div>
+        <div class="field"><label for="y-quality">Kwaliteit</label>
+          <select id="y-quality" name="quality"><option></option><option>uitstekend</option><option>goed</option><option>matig</option><option>slecht</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="y-note">Notitie</label><input type="text" id="y-note" name="note"></div>
+      <button type="submit">Opslaan</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Ziektes &amp; plagen</h2>
+  <table class="list">
+    <thead><tr><th>Datum</th><th>Wat</th><th>Behandeling</th><th>Resultaat</th><th>Notitie</th></tr></thead>
+    <tbody>
+    {% for d in diseases %}
+      <tr><td>{{ d['observed_on'] or '—' }}</td><td>{{ d['name'] or '—' }}</td><td>{{ d['treatment'] or '—' }}</td><td>{{ d['result'] or '—' }}</td><td>{{ d['note'] or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">Niets geconstateerd.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <details>
+    <summary>+ Ziekte of plaag registreren</summary>
+    <form method="post" class="stack">
+      <input type="hidden" name="action" value="ziekte">
+      <div class="row">
+        <div class="field"><label for="d-date">Datum</label><input type="date" id="d-date" name="observed_on"></div>
+        <div class="field"><label for="d-name">Wat is er geconstateerd?</label><input type="text" id="d-name" name="name" placeholder="bacteriebrand, bladmineerder…"></div>
+        <div class="field"><label for="d-treat">Behandeling</label><input type="text" id="d-treat" name="treatment"></div>
+        <div class="field"><label for="d-result">Resultaat</label><input type="text" id="d-result" name="result"></div>
+      </div>
+      <div class="field"><label for="d-note">Notitie</label><input type="text" id="d-note" name="note"></div>
+      <button type="submit">Opslaan</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Voeding &amp; bemesting</h2>
+  <table class="list">
+    <thead><tr><th>Datum</th><th>Product</th><th>Hoeveelheid</th><th>Notitie</th></tr></thead>
+    <tbody>
+    {% for f in feedings %}
+      <tr><td>{{ f['done_on'] or '—' }}</td><td>{{ f['product'] or '—' }}</td><td>{{ f['amount'] or '—' }}</td><td>{{ f['note'] or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">Nog geen voeding geregistreerd.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <details>
+    <summary>+ Voeding registreren</summary>
+    <form method="post" class="stack">
+      <input type="hidden" name="action" value="voeding">
+      <div class="row">
+        <div class="field"><label for="f-date">Datum</label><input type="date" id="f-date" name="done_on"></div>
+        <div class="field"><label for="f-product">Product</label><input type="text" id="f-product" name="product" placeholder="compost, kalk, kali…"></div>
+        <div class="field"><label for="f-amount">Hoeveelheid</label><input type="text" id="f-amount" name="amount" placeholder="2 emmers"></div>
+      </div>
+      <div class="field"><label for="f-note">Notitie</label><input type="text" id="f-note" name="note"></div>
+      <button type="submit">Opslaan</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Werkzaamheden</h2>
+  <table class="list">
+    <thead><tr><th>Datum</th><th>Soort</th><th>Notitie</th></tr></thead>
+    <tbody>
+    {% for k in tasks %}
+      <tr><td>{{ k['done_on'] or '—' }}</td><td>{{ k['kind'] or '—' }}</td><td>{{ k['note'] or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">Nog geen werkzaamheden geregistreerd.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <details>
+    <summary>+ Werkzaamheid registreren</summary>
+    <form method="post" class="stack">
+      <input type="hidden" name="action" value="werk">
+      <div class="row">
+        <div class="field"><label for="k-date">Datum</label><input type="date" id="k-date" name="done_on"></div>
+        <div class="field"><label for="k-kind">Soort</label><input type="text" id="k-kind" name="kind" placeholder="snoei, wieden, stamcontrol…"></div>
+        <div class="field"><label for="k-note">Notitie</label><input type="text" id="k-note" name="note"></div>
+      </div>
+      <button type="submit">Opslaan</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel danger">
+  <h2>Boom verwijderen</h2>
+  <details>
+    <summary>Deze boom definitief verwijderen (inclusief alle registraties)</summary>
+    <form method="post" action="{{ url_for('tree_delete', tree_id=tree['id']) }}" class="stack">
+      <div class="field">
+        <label for="bevestig">Typ <strong>{{ tree['code'] }}</strong> om te bevestigen</label>
+        <input type="text" id="bevestig" name="bevestig" autocomplete="off">
+      </div>
+      <button type="submit" class="danger">Definitief verwijderen</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

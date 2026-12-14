@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ tree['code'] }}{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">← Alle bomen</a></p>
+<article class="tree-detail">
+  <header>
+    <h1>{{ tree['code'] }}</h1>
+    <p class="subtitle">
+      {{ tree['species'] }}{% if tree['variety'] %} · ras <strong>{{ tree['variety'] }}</strong>{% endif %}
+      {% if tree['rootstock'] %} · onderstam {{ tree['rootstock'] }}{% endif %}
+    </p>
+  </header>
+
+  <dl class="facts">
+    {% if tree['planted_year'] %}
+    <div><dt>Geplant</dt><dd>{{ tree['planted_year'] }}{% if tree['planted_on'] %} ({{ tree['planted_on'] }}){% endif %} · nu {{ current_year - tree['planted_year'] }} jaar oud</dd></div>
+    {% endif %}
+    {% if tree['row_label'] %}<div><dt>Rij</dt><dd>{{ tree['row_label'] }}</dd></div>{% endif %}
+    {% if tree['latitude'] and tree['longitude'] %}
+    <div><dt>Locatie</dt><dd><a href="https://www.openstreetmap.org/?mlat={{ tree['latitude'] }}&amp;mlon={{ tree['longitude'] }}#map=18/{{ tree['latitude'] }}/{{ tree['longitude'] }}">{{ '%.5f'|format(tree['latitude']) }}, {{ '%.5f'|format(tree['longitude']) }}</a></dd></div>
+    {% endif %}
+  </dl>
+
+  {% if tree['public_note'] %}
+  <div class="note">{{ tree['public_note'] | replace('\n', '<br>') | safe }}</div>
+  {% endif %}
+
+  {% if photos %}
+  <section class="photos">
+    {% for p in photos %}
+    <figure>
+      <img src="{{ url_for('uploads', tree_id=tree['id'], name=p['filename']) }}" alt="{{ p['caption'] or tree['code'] }}" loading="lazy">
+      {% if p['caption'] %}<figcaption>{{ p['caption'] }}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if tree['latitude'] and tree['longitude'] %}
+  <section class="map">
+    <iframe loading="lazy" title="Locatie van {{ tree['code'] }}"
+      src="https://www.openstreetmap.org/export/embed.html?bbox={{ tree['longitude'] - 0.002 }}%2C{{ tree['latitude'] - 0.001 }}%2C{{ tree['longitude'] + 0.002 }}%2C{{ tree['latitude'] + 0.001 }}&amp;layer=mapnik&amp;marker={{ tree['latitude'] }}%2C{{ tree['longitude'] }}"></iframe>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

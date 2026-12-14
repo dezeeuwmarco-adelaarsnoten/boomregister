@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Inloggen{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Beheer</h1>
+  <p>Log in om het boomregister te beheren.</p>
+  <form method="post">
+    <label for="wachtwoord">Wachtwoord</label>
+    <input type="password" id="wachtwoord" name="wachtwoord" autofocus required>
+    <button type="submit">Inloggen</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Beheer{% endblock %}
+{% block content %}
+<h1>Beheer <span class="muted">({{ total }} bomen)</span></h1>
+
+<div class="toolbar">
+  <form method="get" class="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Zoek op nummer, ras of soort…">
+    <button type="submit">Zoeken</button>
+  </form>
+  <a class="btn" href="{{ url_for('tree_new') }}">+ Boom toevoegen</a>
+  <a class="btn" href="{{ url_for('tags') }}">QR-tags printen</a>
+  <a class="btn" href="{{ url_for('import_csv') }}">CSV importeren</a>
+</div>
+
+<div class="toolbar small">
+  <span>Exporteren:</span>
+  {% for naam in ['bomen', 'opbrengsten', 'ziektes', 'voedingen', 'werkzaamheden'] %}
+    <a class="chip" href="{{ url_for('export_csv', naam=naam) }}">{{ naam }}.csv</a>
+  {% endfor %}
+</div>
+
+<p class="muted">In het register: {{ stats['opbrengsten'] }} opbrengst-Registraties, {{ stats['ziektes'] }} ziekte-Registraties, {{ stats['voedingen'] }} voedings-Registraties, {{ stats['werkzaamheden'] }} werkzaamheden, {{ stats["foto's"] }} foto's.</p>
+
+<table class="list">
+  <thead>
+    <tr><th>Nummer</th><th>Soort</th><th>Ras</th><th>Plantjaar</th><th>Rij</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for t in trees %}
+    <tr>
+      <td><a href="{{ url_for('tree_admin', tree_id=t['id']) }}">{{ t['code'] }}</a></td>
+      <td>{{ t['species'] }}</td>
+      <td>{{ t['variety'] or '—' }}</td>
+      <td>{{ t['planted_year'] or '—' }}</td>
+      <td>{{ t['row_label'] or '—' }}</td>
+      <td>{% if t['archived'] %}<span class="badge">archief</span>{% else %}<span class="badge ok">actief</span>{% endif %}</td>
+      <td><a href="{{ url_for('tree_public', code=t['code']) }}">publiek ↗</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">Geen bomen gevonden.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
